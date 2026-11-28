@@ -1,0 +1,18 @@
+{
+  "manifest_version": 2,
+  "name": "PDF 图片批注",
+  "version": "0.1.0",
+  "description": "在 Zotero PDF 阅读器中导入、粘贴、缩放、裁剪和排列图片批注，也可将图片加入笔记并调整文字批注字号。",
+  "icons": {
+    "48": "assets/icon-48.png",
+    "96": "assets/icon-96.png"
+  },
+  "applications": {
+    "zotero": {
+      "id": "clipboard-image-annotations@local.zotero",
+      "update_url": "https://clipboard-image-annotations.invalid/updates.json",
+      "strict_min_version": "9.0",
+      "strict_max_version": "9.0.*"
+    }
+  }
+}
