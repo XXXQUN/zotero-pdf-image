@@ -6,13 +6,28 @@
 
 ## 安装
 
-适用于 Windows 上的 Zotero 9.0.x。
+此适配版支持 Windows 上的 Zotero 9.0.x–10.0.x，实机验证版本为 Zotero 10.0.10（64 位）。Zotero 9 的兼容分支通过自动化测试，未重新进行实机验证。
 
-1. 在 GitHub 的 **Releases** 页面打开 **v0.1.0**，从 **Assets** 下载 `zotero-pdf-image-v0.1.0.xpi`。
+1. 使用此适配版附带的 `zotero-pdf-image-v0.1.1-zotero10.xpi`，或按下文从源码打包。此版本尚未发布到上游 GitHub Releases。
 2. 在 Zotero 中打开 **工具 → 插件**，点击齿轮并选择 **从文件安装插件**，然后选择下载的 XPI。也可以把 XPI 直接拖入插件窗口。[Zotero 官方安装说明](https://www.zotero.org/support/plugins)
 3. 打开 PDF，点击顶部工具栏中画笔旁的**图片按钮**。如果安装前已打开 PDF，请重新打开该文档。
 
 此版本通过下载 XPI 手动安装和更新。
+
+### Zotero 10 适配
+
+- 将兼容范围上限更新为 `10.0.*`，插件版本更新为 `0.1.1`。
+- 修复 Zotero 10 撤销历史结构变化导致图片操作后编辑原生批注报错的问题，并同步原生撤销菜单状态；保留 Zotero 9 的旧结构支持。
+- 阅读模式（Reading Mode）下禁用图片工具，避免向隐藏的 PDF 页面插图。退出阅读模式后恢复；分栏按当前活动栏判断。
+- 沿用原插件 ID 和图片数据目录，覆盖安装保留原有图片批注。
+
+详细验证范围见 [Zotero 10 适配与验证说明](ZOTERO10.md)。
+
+### 从源码打包
+
+在项目目录运行 `python build.py`，安装包生成到 `dist/`。只需 Python 标准库。
+
+开发者可使用 Node.js 运行回归测试：`node --test tests/*.test.cjs`。
 
 ## 功能介绍
 
