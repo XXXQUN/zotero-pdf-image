@@ -186,6 +186,14 @@ class ImageToolbar {
     this.history.mount();
     const tools = this.doc.querySelector(".toolbar .center.tools");
     if (!tools) return;
+    const internal = this.reader._internalReader;
+    const readingMode = !!internal?._state?.[internal._lastViewPrimary === false
+      ? "secondaryReadingModeEnabled" : "primaryReadingModeEnabled"];
+    if (this.button.disabled !== readingMode) {
+      this.button.disabled = readingMode;
+      this.toggle(false);
+      if (readingMode) this.button.title = "请先退出阅读模式，再添加 PDF 图片批注";
+    }
     this.textSize.observeTools(tools);
     if (!this.button.isConnected) tools.querySelector(":scope > .divider")?.before(this.button);
     const color = tools.querySelector(":scope > button.toolbar-dropdown-button");
@@ -195,6 +203,8 @@ class ImageToolbar {
   currentView() {
     const internal = this.reader._internalReader;
     if (!isLive(internal)) return null;
+    if (internal._state?.[internal._lastViewPrimary === false
+      ? "secondaryReadingModeEnabled" : "primaryReadingModeEnabled"]) return null;
     const active = internal._lastViewPrimary === false ? internal._secondaryView : internal._primaryView;
     return this.views.get(active?._iframeWindow) ?? this.views.get(internal._primaryView?._iframeWindow);
   }
@@ -274,15 +284,23 @@ class ImageHistory {
 
   track(operation, undo, onError) {
     this.mount();
-    // An empty Map keeps image operations in order with native annotation edits.
-    // Zotero's history won't merge a native edit into an empty point.
+    // Zotero 10 wraps the annotations Map in a history point with client metadata.
+    // An empty point keeps native annotation edits from merging into image operations.
     const stack = this.manager?._undoStack;
-    const marker = new this.reader._iframeWindow.wrappedJSObject.Map();
+    const win = this.reader._iframeWindow.wrappedJSObject;
+    const annotations = new win.Map();
+    const marker = typeof this.manager?._notifyChangeHistory === "function"
+      ? Object.assign(new win.Object(), {
+        id: ++this.manager._lastHistoryPointID,
+        revision: 0, action: "update-annotations", count: 1, annotations,
+      })
+      : annotations;
     if (stack) {
       stack.push(marker);
       this.manager._redoStack.length = 0;
       this.actions.set(marker, { undo, onError });
       if (this.actions.size > 20) this.forget(this.actions.keys().next().value);
+      this.manager._notifyChangeHistory?.();
     }
     this.updateButton();
     return operation.catch(error => {
@@ -295,7 +313,10 @@ class ImageHistory {
     this.actions.delete(marker);
     const stack = isLive(this.manager) && this.manager._undoStack;
     const index = stack ? stack.indexOf(marker) : -1;
-    if (index >= 0) stack.splice(index, 1);
+    if (index >= 0) {
+      stack.splice(index, 1);
+      this.manager._notifyChangeHistory?.();
+    }
     this.updateButton();
   }
 
